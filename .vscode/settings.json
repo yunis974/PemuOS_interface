@@ -1,0 +1,16 @@
+{
+    // CMake Tools : un seul dossier de build pour tout (PemuOS + NRL + nds_frontend)
+    "cmake.sourceDirectory": "${workspaceFolder}",
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+    "cmake.configureOnOpen": true,
+
+    // IntelliSense Microsoft (cpptools) : prend ses flags depuis CMake Tools
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/build/compile_commands.json",
+
+    // clangd (si l'extension llvm-vs-code-extensions.vscode-clangd est installée)
+    "clangd.arguments": [
+        "--compile-commands-dir=${workspaceFolder}/build",
+        "--header-insertion=never"
+    ]
+}

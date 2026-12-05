@@ -1,0 +1,7 @@
+[submodule "external/NRL"]
+	path = external/NRL
+	url = https://github.com/yunis974/NRL.git
+	branch = main
+[submodule "external/nds_frontend"]
+	path = external/nds_frontend
+	url = https://github.com/yunis974/nds_frontend
