@@ -1,0 +1,3 @@
+# clangd (VS Code, Neovim, ...) : la base de compilation est générée par CMake dans build/
+CompileFlags:
+  CompilationDatabase: build
