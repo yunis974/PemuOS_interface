@@ -5,6 +5,11 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Debug par défaut (symboles -g, pas d'optimisation) ; Release : -DCMAKE_BUILD_TYPE=Release
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Type de build" FORCE)
+endif()
+
 # ---------------------------------------------------------------------------
 # SDL3 : une seule, celle du système.
 # NRL la trouve via pkg-config, nds_frontend via find_package(SDL3 CONFIG).
@@ -46,7 +51,8 @@ endif()
 # ---------------------------------------------------------------------------
 file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp")
 add_executable(pemuos_interface ${APP_SOURCES})
-target_link_libraries(pemuos_interface PRIVATE nrl)
+target_include_directories(pemuos_interface PRIVATE "${PROJECT_SOURCE_DIR}/include")
+target_link_libraries(pemuos_interface PRIVATE nrl nds_frontend)
 target_compile_options(pemuos_interface PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
 
 # Copie les assets de CE projet à côté de l'exécutable

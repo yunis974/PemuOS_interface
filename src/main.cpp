@@ -2,9 +2,20 @@
 #include "type.h"
 #include "window.hpp"
 #include "text.hpp"
+#include "button.hpp"
+#include <iostream>
+#include "frontend_game.h"
+
+
+
+void btnTest(SDL_Renderer *r)
+{
+    frontend_game_start(r, "/home/yunis/Projets/Embarqué/PemuOS_interface/external/nds_frontend/cores/melondsds_libretro.so", "/home/yunis/Downloads/0434 - New Super Mario Bros. (U)(Psyfer)/0434 - New Super Mario Bros. (U)(Psyfer).nds");
+}
 
 int main()
 {
+    bool gameRunning = false;
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init Error: %s", SDL_GetError());
         return 1;
@@ -21,18 +32,46 @@ int main()
                    Transform{ .position{20, 20}, .scale{10, 10} },
                    Style{ .color{255, 255, 255}, .visible{true} });
 
+        Button launchGame(window.GetRenderer(), "lancer jeu", "assets/fonts/DejaVuSans.ttf", 20, 
+                            Transform{.position{20, 50}, .scale{50, 50}},
+                            Style{.color{255, 0 ,0}, .visible{true}}
+                        );
+
+        //launchGame.onPress = btnTest;
+
         bool running = true;
         while (running) {
             SDL_Event event;
             while (SDL_PollEvent(&event)) {
-                if (event.type == SDL_EVENT_QUIT)
+                switch (event.type)
+                {
+                case SDL_EVENT_QUIT:
                     running = false;
+                    break;
+                case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                    btnTest(window.GetRenderer());
+                    gameRunning = true;
+                    break;
+
+                default:
+                    break;
+                }
+                
+            }
+            if (!gameRunning)
+            {
+                window.Render();
+                title.Render();
+                launchGame.Render();
+                SDL_RenderPresent(window.GetRenderer());
+                SDL_Delay(16);
+            }
+            else 
+            {  
+                frontend_game_frame(true);
             }
 
-            window.Render();
-            title.Render();
-            SDL_RenderPresent(window.GetRenderer());
-            SDL_Delay(16);
+
         }
     }
 

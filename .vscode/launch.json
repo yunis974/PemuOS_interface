@@ -1,0 +1,46 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            // Toujours PemuOS, quelle que soit la cible choisie dans la barre CMake.
+            "name": "Debug PemuOS",
+            "type": "cppdbg",
+            "request": "launch",
+            "preLaunchTask": "build pemuos_interface",
+            "program": "${workspaceFolder}/build/pemuos_interface",
+            "args": [],
+            "cwd": "${workspaceFolder}/build",
+            "environment": [],
+            "stopAtEntry": false,
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/bin/gdb",
+            "setupCommands": [
+                { "description": "Pretty-printing", "text": "-enable-pretty-printing", "ignoreFailures": true }
+            ]
+        },
+        {
+            // Débogue la cible choisie dans la barre CMake (pemuos_interface ou nds-frontend).
+            // ${command:cmake.launchTargetPath} recompile la cible avant de lancer.
+            "name": "Debug (cible CMake)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${command:cmake.launchTargetPath}",
+            // Utilisés par nds-frontend (<core.so> <rom>) ; pemuos_interface les ignore.
+            "args": [
+                "${workspaceFolder}/external/nds_frontend/cores/melondsds_libretro.so",
+                "/home/yunis/Downloads/0434 - New Super Mario Bros. (U)(Psyfer)/0434 - New Super Mario Bros. (U)(Psyfer).nds"
+            ],
+            "cwd": "${command:cmake.launchTargetDirectory}",
+            "environment": [],
+            "stopAtEntry": false,
+            "externalConsole": false,
+            "MIMode": "gdb",
+            "miDebuggerPath": "/usr/bin/gdb",
+            "setupCommands": [
+                { "description": "Pretty-printing", "text": "-enable-pretty-printing", "ignoreFailures": true },
+                { "description": "Syntaxe Intel", "text": "-gdb-set disassembly-flavor intel", "ignoreFailures": true }
+            ]
+        }
+    ]
+}

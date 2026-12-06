@@ -4,8 +4,11 @@
             "name": "Linux",
             "compileCommands": "${workspaceFolder}/build/compile_commands.json",
             "includePath": [
+                "${workspaceFolder}/include",
                 "${workspaceFolder}/src",
-                "${workspaceFolder}/external/NRL/include"
+                "${workspaceFolder}/external/NRL/include",
+                "${workspaceFolder}/external/nds_frontend/include",
+                "${workspaceFolder}/build/_deps/libretro_common-src/include"
             ],
             "defines": [],
             "compilerPath": "/usr/bin/clang++",
