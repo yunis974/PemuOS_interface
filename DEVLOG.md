@@ -54,3 +54,12 @@ Ce fichier-ci ne note que ce qui concerne l'intégration et l'interface.
 - Vérifié : les deux exécutables compilent sans warning, et `ldd` montre la même `/usr/lib/libSDL3.so.0` (3.4.16) pour les deux. `pemuos_interface` démarre (fenêtre et renderer créés).
 - `.vscode/` configuré (CMake Tools, cpptools, clangd), plus `.clangd` à la racine. README : section « Cloner et compiler ».
 - **Prochaine étape** : transformer nds_frontend en bibliothèque appelée par le menu. Avant ça, corriger `CMAKE_SOURCE_DIR` dans nds_frontend.
+
+### 2026-12-05 — Synchronisation Son et video, les fps affichés sont mtn accurate et ya plus de prblm de framerates(normalement)
+
+- `frontend_audio.h`:
+  -ajout d'un getteur pour le SDL_AudioStream
+
+- `frontend_game.c`:
+  -ajout du calcul des fps réel
+    
