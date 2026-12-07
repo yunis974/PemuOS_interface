@@ -15,11 +15,11 @@ Ce fichier-ci ne note que ce qui concerne l'intégration et l'interface.
 - **Sous-modules** (dépôts séparés, **jamais fusionnés**) :
   - `external/NRL` → `yunis974/NRL` (branche `main`) : bibliothèque de rendu C++20 (SDL3, SDL3_ttf, SDL3_image via pkg-config).
   - `external/nds_frontend` → `yunis974/nds_frontend` (branche `main`) : frontend libretro en C11, core melonDS chargé en `dlopen`. Les coéquipiers travaillent dessus dans leurs propres branches.
-- Contrôles : manette ou boutons uniquement, pas de souris.
+- Contrôles : manette ou clavier souris.
 
 ## 2. Règles
 
-- **Ne pas modifier `external/*` depuis ce dépôt** sans l'accord du propriétaire du sous-module. Une modif dans un sous-module se commit et se pousse **dans le dépôt du sous-module**, puis on enregistre le nouveau commit ici (`git add external/X`).
+- **Attention modifier les repos `external/*` depuis ce dépôt**  modifie les depots originaux. Une modif dans un sous-module se commit et se pousse **dans le dépôt du sous-module**, puis on enregistre le nouveau commit ici (`git add external/X`).
 - **Une seule SDL3**, celle du système. Le `CMakeLists.txt` principal fait `find_package(SDL3 CONFIG REQUIRED)` pour empêcher nds_frontend de télécharger sa propre SDL3.
 - Un seul dossier de build (`build/`) pour tout ; `compile_commands.json` y est généré pour l'autocomplétion.
 
@@ -54,3 +54,12 @@ Ce fichier-ci ne note que ce qui concerne l'intégration et l'interface.
 - Vérifié : les deux exécutables compilent sans warning, et `ldd` montre la même `/usr/lib/libSDL3.so.0` (3.4.16) pour les deux. `pemuos_interface` démarre (fenêtre et renderer créés).
 - `.vscode/` configuré (CMake Tools, cpptools, clangd), plus `.clangd` à la racine. README : section « Cloner et compiler ».
 - **Prochaine étape** : transformer nds_frontend en bibliothèque appelée par le menu. Avant ça, corriger `CMAKE_SOURCE_DIR` dans nds_frontend.
+
+### 2026-12-05 — Synchronisation Son et video, les fps affichés sont mtn accurate et ya plus de prblm de framerates(normalement)
+
+- `frontend_audio.h`:
+  -ajout d'un getteur pour le SDL_AudioStream
+
+- `frontend_game.c`:
+  -ajout du calcul des fps réel
+    

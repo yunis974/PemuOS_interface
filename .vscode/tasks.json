@@ -1,0 +1,12 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build pemuos_interface",
+            "type": "cmake",
+            "command": "build",
+            "targets": ["pemuos_interface"],
+            "problemMatcher": ["$gcc"]
+        }
+    ]
+}
