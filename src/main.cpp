@@ -4,13 +4,17 @@
 #include "text.hpp"
 #include "button.hpp"
 #include <iostream>
+#include <string>
 #include "frontend_game.h"
 
-
+#define ROM_PATH "/home/yunis/Downloads/Legend of Zelda, The_ Spirit Tracks/Legend of Zelda, The - Spirit Tracks (USA) (En,Fr,Es) (Rev 1).nds"
+// Relatif à l'exécutable (build/), pas au dossier courant
+#define CORE "../external/nds_frontend/cores/melondsds_libretro.so"
 
 void btnTest(SDL_Renderer *r)
 {
-    frontend_game_start(r, "/home/yunis/Projets/Embarqué/PemuOS_interface/external/nds_frontend/cores/melondsds_libretro.so", "/home/yunis/Downloads/0434 - New Super Mario Bros. (U)(Psyfer)/0434 - New Super Mario Bros. (U)(Psyfer).nds");
+    std::string core = std::string(SDL_GetBasePath()) + CORE;
+    frontend_game_start(r, core.c_str(), ROM_PATH);
 }
 
 int main()
