@@ -12,6 +12,8 @@ Les dépôts ne sont **pas fusionnés** : chacun garde son historique, ses branc
 
 Journal de bord du projet : [`DEVLOG.md`](DEVLOG.md).
 
+Tu commences sur le menu (et tu viens du C) ? Lis [`docs/GUIDE_MENU.md`](docs/GUIDE_MENU.md) : bases de C++, utilisation de NRL, git, et plan du menu d'après la maquette Figma.
+
 ## Dépendances (Arch Linux)
 
 ```sh

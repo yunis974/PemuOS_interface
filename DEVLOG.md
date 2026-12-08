@@ -41,6 +41,12 @@ Ce fichier-ci ne note que ce qui concerne l'intégration et l'interface.
 
 > Format : `### AAAA-MM-JJ — titre (auteur : humain / agent)` puis ce qui a été fait, pourquoi, et ce qui reste.
 
+### 2026-12-08 — Guide pour coder le menu (agent IA, à la demande de yunis974)
+
+- Ajout de `docs/GUIDE_MENU.md` (+ capture `docs/maquette_menu.png`) pour un coéquipier qui vient du C : bases de C++, classes de NRL, git, commandes, plan pour sortir le menu de `main.cpp` (`MainMenu`, `GameTile`), mesures et plan d'étapes du menu d'après le Figma « Menu Pemu ».
+- En parallèle, `Menu` est retiré de NRL (PR NRL #1) : la navigation se code ici. Après la fusion de cette PR, faire avancer le sous-module `external/NRL`.
+- Suggestion du guide : passer la `Window` en 1080 × 720 (taille du Figma) pour recopier les coordonnées telles quelles.
+
 ### 2026-12-05 — Intégration NRL + nds_frontend en sous-modules (agent IA, à la demande de yunis974)
 
 - Branche `integration-submodules` créée depuis `master`.
