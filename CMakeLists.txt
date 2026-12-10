@@ -49,7 +49,8 @@ endif()
 # ---------------------------------------------------------------------------
 # pemuos_interface
 # ---------------------------------------------------------------------------
-file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp")
+file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp"
+     "${PROJECT_SOURCE_DIR}/src/*.c")
 add_executable(pemuos_interface ${APP_SOURCES})
 target_include_directories(pemuos_interface PRIVATE "${PROJECT_SOURCE_DIR}/include")
 target_link_libraries(pemuos_interface PRIVATE nrl nds_frontend)

@@ -2,25 +2,28 @@
 #include "type.h"
 #include "window.hpp"
 #include "text.hpp"
-#include "button.hpp"
-#include <iostream>
-#include <string>
 #include "frontend_game.h"
 #include "menu.hpp"
+#include "controller.hpp"
+#include "EventHandling.hpp"
+#include "RomLibrary.hpp"
 
-#define ROM_PATH "/home/yunis/Downloads/Legend of Zelda, The_ Spirit Tracks/Legend of Zelda, The - Spirit Tracks (USA) (En,Fr,Es) (Rev 1).nds"
-// Relatif à l'exécutable (build/), pas au dossier courant
-#define CORE "../external/nds_frontend/cores/melondsds_libretro.so"
+#include <cstdlib>
+#include <string>
 
-void btnTest(SDL_Renderer *r)
+// Dossier des ROMs si PEMU_ROM_DIR n'est pas définie (PC de dev).
+// Sur la Pi, PEMU_ROM_DIR=/roms (voir docs/ENV.md). Sous-dossiers compris.
+#define DEFAULT_ROM_DIR "/home/yunis/DATA TRANSFER/RomsEtTruc/rom"
+
+// Renvoie la variable d'environnement, ou `defaut` si elle est absente ou vide
+static std::string env_or(const char *nom, const char *defaut)
 {
-    std::string core = std::string(SDL_GetBasePath()) + CORE;
-    frontend_game_start(r, core.c_str(), ROM_PATH);
+    const char *v = std::getenv(nom);
+    return (v && v[0]) ? v : defaut;
 }
 
 int main()
 {
-    bool gameRunning = false;
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         SDL_Log("SDL_Init Error: %s", SDL_GetError());
         return 1;
@@ -31,53 +34,34 @@ int main()
         return 1;
     }
 
-
     {
         Window window("PemuOS", Transform{ .scale{1080, 720} });
-        Text title(window.GetRenderer(), "PemuOS", "assets/fonts/DejaVuSans.ttf", 20,
-                   Transform{ .position{20, 20}, .scale{10, 10} },
-                   Style{ .color{255, 255, 255}, .visible{true} });
 
+        std::vector<GameCard> cartes = RomLibrary_scan(env_or("PEMU_ROM_DIR", DEFAULT_ROM_DIR));
 
-        menu_init(window.GetRenderer());
+        menu_init(window.GetRenderer(), cartes);
+        Controller_gamepad_init();   // pas grave si aucune manette : on la prendra au branchement
 
-        //launchGame.onPress = btnTest;
-        bool running = true;
-        while (running) {
-            SDL_Event event;
-            while (SDL_PollEvent(&event)) {
-                switch (event.type)
-                {
-                case SDL_EVENT_QUIT:
-                    running = false;
-                    break;
-                case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                    if(!gameRunning){
-                        btnTest(window.GetRenderer());
-                        gameRunning = true;
-                    }
-                    break;
+        App app;
+        app.renderer = window.GetRenderer();
 
-                default:
-                    break;
-                }
-                
-            }
-            if (!gameRunning)
-            {
+        while (app.running) {
+            // Toujours lu, en menu comme en jeu
+            EventHandling_Loop(app);
+
+            // Seul l'affichage dépend de l'état
+            if (app.state == AppState::Menu) {
                 window.Render();
-                title.Render();
                 menu_draw();
                 SDL_RenderPresent(window.GetRenderer());
                 SDL_Delay(16);
-            }
-            else 
-            {  
+            } else {
                 frontend_game_frame(true);
             }
-
-
         }
+
+        // Fenêtre fermée en plein jeu : sauvegarde la SRAM et décharge le core
+        frontend_game_shutdown();
     }
 
     TTF_Quit();

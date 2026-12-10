@@ -27,7 +27,7 @@ Ce fichier-ci ne note que ce qui concerne l'intégration et l'interface.
 
 | Élément | Où | Remarque |
 |---|---|---|
-| `pemuos_interface` | `src/*.cpp` → `build/pemuos_interface` | Lié à `nrl`. `assets/` est copié à côté. |
+| `pemuos_interface` | `src/*.cpp` + `src/*.c` → `build/pemuos_interface` | Lié à `nrl` et `nds_frontend`. `assets/` est copié à côté (les chemins d'images sont relatifs à l'exécutable). |
 | `nrl` | `external/NRL` → `build/nrl/libnrl.a` | `EXCLUDE_FROM_ALL` : on ne compile que ce dont le menu a besoin (pas l'exemple). Chemin surchargeable avec `-DNRL_DIR`. |
 | `nds-frontend` | `external/nds_frontend` → `build/nds_frontend/nds-frontend` | Exécutable **séparé** pour l'instant. Usage : `nds-frontend <core.so> <rom>`. |
 
@@ -40,6 +40,47 @@ Ce fichier-ci ne note que ce qui concerne l'intégration et l'interface.
 ## 4. Journal
 
 > Format : `### AAAA-MM-JJ — titre (auteur : humain / agent)` puis ce qui a été fait, pourquoi, et ce qui reste.
+
+### 2026-12-09 — Événements, ROMs dans le menu, manette en jeu, crash au changement de jeu (agent IA, à la demande de yunis974)
+
+**Événements et menu** (dépôt PemuOS_interface)
+
+| Fichier | Changement |
+|---|---|
+| `include/EventHandling.hpp`, `src/EventHandling.cpp` | **La seule boucle `SDL_PollEvent` du programme**, appelée à chaque image en menu comme en jeu. `enum class AppState { Menu, Game }` + `struct App`. Menu : croix/flèches = curseur, A/Entrée = lancer. Jeu : Home, Select+Start ou Échap = retour au menu (`frontend_game_stop`, donc partie sauvegardée puis fermée). `launch_game` lance la ROM de la case sélectionnée, rien sur une case vide. |
+| `src/main.cpp` | Ne fait plus qu'init + boucle (événements, puis dessin selon l'état). Scanne les ROMs au démarrage (`PEMU_ROM_DIR`, voir `docs/ENV.md`). `frontend_game_shutdown()` à la fermeture (SRAM sauvegardée même si on quitte en jeu). |
+| `src/controller.cpp`, `include/controller.hpp` | Un seul pointeur de manette. `Controller_handle_event` gère branchement/débranchement. |
+| `src/menu.cpp`, `include/menu.hpp` | Curseur (`cursor.png`), `menu_on_button()`, `menu_init(rd, cartes)` remplit les cases, `menu_get_selected_game()` (nullptr = case vide). Chemins des images relatifs à l'exécutable (`ASSET(...)`) au lieu de `/home/yunis/...`. |
+
+**ROMs** (lecture des `.nds`, code de RomFinder intégré)
+
+| Fichier | Changement |
+|---|---|
+| `src/RomFinder.c`, `include/RomFinder.h` | Ajout de `lire_titre` (titre UTF-8 dans un buffer). Faute ligne 78 corrigée (`+` → `=`, cassait les accents). |
+| `include/GameCard.hpp` | 3e champ `iconPath`. |
+| `include/RomLibrary.hpp`, `src/RomLibrary.cpp` | `rom_lire()` → `std::optional<GameCard>`, icône écrite dans `build/cache/<rom>.bmp`. `RomLibrary_scan()` : sous-dossiers compris, tri par titre. |
+| `CMakeLists.txt` | Compile aussi `src/*.c` (fait par yunis974). |
+
+Détail et explications : `docs/GUIDE_ROMFINDER.md`.
+
+**nds_frontend** (sous-module : ⚠️ **pas encore commité**, à commiter et pousser dans le dépôt `nds_frontend`, puis `git add external/nds_frontend` ici)
+
+| Fichier | Changement |
+|---|---|
+| `src/frontend_input.c` | **Manette en jeu.** `s_padmap` : boutons par position (A = est, B = sud, X = nord, Y = ouest, L/R = gâchettes hautes, Start/Select), croix + stick gauche. Prend la manette déjà ouverte par le menu, sinon ouvre la première (marche aussi pour `nds-frontend` lancé seul). Recherchée à chaque image : branchement en jeu pris en compte. Le clavier marche toujours. |
+| `src/frontend_core.c` | **Correctif du crash au changement de jeu.** melonDS DS plantait dans `retro_load_game` (`UpdateRenderer`) quand on chargeait un 2e jeu après `retro_unload_game`. `frontend_core_unload_game` fait maintenant `retro_deinit` + `retro_init` (nouvelle fonction `core_start`), comme RetroArch. |
+
+**Vérifié**
+- Compilation sans warning.
+- Crash : reproduit sous gdb avec un programme de test (NSMB → Mario Kart), puis 5 changements de jeu d'affilée sans crash après correctif, SRAM relue à chaque relance.
+- Lancement depuis un autre dossier : images chargées, 2 ROMs trouvées. `PEMU_ROM_DIR` vide → valeur par défaut ; dossier inexistant → message, menu vide, pas de crash.
+- **Pas testé à la main** : navigation et boutons manette en jeu (pas d'appui physique possible pour l'agent).
+
+**Reste à faire / à savoir**
+- Select+Start pour revenir au menu est aussi envoyé au jeu pendant l'appui.
+- Retour au menu = partie fermée (pas de pause/reprise).
+- Icônes BMP : fond non transparent et floues à l'agrandissement (voir `docs/GUIDE_ROMFINDER.md`, section 8).
+- `frontend_core.c` : `base_dir` (dossier système/sauvegarde du core, où melonDS DS crée `melonDS DS/`) = dossier courant au lancement. Sur la Pi, dépend du dossier où `S99startup` lance le programme.
 
 ### 2026-12-08 — Guide pour coder le menu (agent IA, à la demande de yunis974)
 
