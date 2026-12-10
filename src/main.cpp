@@ -6,6 +6,7 @@
 #include <iostream>
 #include <string>
 #include "frontend_game.h"
+#include "menu.hpp"
 
 #define ROM_PATH "/home/yunis/Downloads/Legend of Zelda, The_ Spirit Tracks/Legend of Zelda, The - Spirit Tracks (USA) (En,Fr,Es) (Rev 1).nds"
 // Relatif à l'exécutable (build/), pas au dossier courant
@@ -30,19 +31,17 @@ int main()
         return 1;
     }
 
+
     {
-        Window window("PemuOS", Transform{ .scale{800, 480} });
+        Window window("PemuOS", Transform{ .scale{1080, 720} });
         Text title(window.GetRenderer(), "PemuOS", "assets/fonts/DejaVuSans.ttf", 20,
                    Transform{ .position{20, 20}, .scale{10, 10} },
                    Style{ .color{255, 255, 255}, .visible{true} });
 
-        Button launchGame(window.GetRenderer(), "lancer jeu", "assets/fonts/DejaVuSans.ttf", 20, 
-                            Transform{.position{20, 50}, .scale{50, 50}},
-                            Style{.color{255, 0 ,0}, .visible{true}}
-                        );
+
+        menu_init(window.GetRenderer());
 
         //launchGame.onPress = btnTest;
-
         bool running = true;
         while (running) {
             SDL_Event event;
@@ -53,8 +52,10 @@ int main()
                     running = false;
                     break;
                 case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                    btnTest(window.GetRenderer());
-                    gameRunning = true;
+                    if(!gameRunning){
+                        btnTest(window.GetRenderer());
+                        gameRunning = true;
+                    }
                     break;
 
                 default:
@@ -66,7 +67,7 @@ int main()
             {
                 window.Render();
                 title.Render();
-                launchGame.Render();
+                menu_draw();
                 SDL_RenderPresent(window.GetRenderer());
                 SDL_Delay(16);
             }
