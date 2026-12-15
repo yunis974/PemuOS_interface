@@ -190,7 +190,7 @@ MenuAction menu_on_button(SDL_GamepadButton button)
             if (col < COL - 1) col++; 
             break;
 
-        case SDL_GAMEPAD_BUTTON_SOUTH:      
+        case SDL_GAMEPAD_BUTTON_EAST:      
             return MenuAction::LaunchGame;
 
         default:                            
